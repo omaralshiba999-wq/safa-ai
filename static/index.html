@@ -3,65 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Safa AI — مساعد ذكاء اصطناعي عربي أولًا مع حسابات وذاكرة ومستندات ومصادر واضحة">
   <title>Safa AI — مساعد عربي ذكي</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    try {
+      const saved = localStorage.getItem("safa-theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+      else if (matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body>
   <div class="layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="logo" aria-hidden="true">ص</div>
         <div>
           <h1>Safa AI</h1>
-          <p>مساعد عربي أولًا</p>
+          <p>مساعد عربي أولًا · v2</p>
         </div>
+        <button id="themeToggle" class="icon-button" type="button" aria-label="تبديل الوضع الليلي">◐</button>
       </div>
 
-      <button id="newChat" class="primary">+ محادثة جديدة</button>
+      <section class="account-card" aria-label="الحساب">
+        <div>
+          <strong id="accountName">وضع الضيف</strong>
+          <small id="accountHint">بياناتك معزولة في مساحة ضيف محلية</small>
+        </div>
+        <button id="authButton" class="secondary" type="button">تسجيل الدخول</button>
+        <button id="logoutButton" class="secondary hidden" type="button">خروج</button>
+      </section>
 
+      <button id="newChat" class="primary" type="button">+ محادثة جديدة</button>
+      <input id="conversationSearch" class="search" type="search" placeholder="ابحث في المحادثات..." aria-label="بحث المحادثات">
       <h2>المحادثات</h2>
       <nav id="conversationList" class="list" aria-label="المحادثات"></nav>
 
       <h2>المستندات</h2>
       <label class="upload">
-        رفع TXT / Markdown / PDF
-        <input id="fileInput" type="file" accept=".txt,.md,.markdown,.pdf">
+        <span>رفع PDF / DOCX / XLSX / CSV / صورة</span>
+        <small>TXT · Markdown · OCR عند توفر Tesseract</small>
+        <input id="fileInput" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx,.xlsx,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff">
       </label>
       <div id="documentList" class="list"></div>
-      <p class="hint">تُحفظ المحادثات والمستندات محليًا في SQLite.</p>
+      <div class="row-actions">
+        <button id="summarizeDocs" class="secondary" type="button">تلخيص المحدد</button>
+        <button id="compareDocs" class="secondary" type="button">مقارنة المحدد</button>
+      </div>
+
+      <h2>الذاكرة الشخصية</h2>
+      <div id="memoryList" class="list"></div>
+      <form id="memoryForm" class="memory-form">
+        <input id="memoryKey" placeholder="المفتاح: المدينة" maxlength="80" required>
+        <input id="memoryValue" placeholder="القيمة: لينتس" maxlength="1000" required>
+        <button class="secondary" type="submit">حفظ في الذاكرة</button>
+      </form>
+      <p class="hint">المحادثات والمستندات والذاكرة معزولة لكل حساب أو ضيف وتُحفظ في SQLite على الخادم.</p>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div>
+        <button id="sidebarToggle" class="icon-button mobile-only" type="button" aria-label="القائمة">☰</button>
+        <div class="title-block">
           <strong>صفا AI</strong>
-          <span>محادثة، مستندات، ومصادر واضحة</span>
+          <span id="providerHint">محادثة متدفقة، مستندات، وذاكرة شخصية</span>
         </div>
-        <label class="provider">
-          المزود
-          <select id="providerSelect"></select>
-        </label>
+        <div class="model-controls">
+          <label>المزود
+            <select id="providerSelect" aria-label="المزود"></select>
+          </label>
+          <label>النموذج
+            <select id="modelSelect" aria-label="النموذج"></select>
+          </label>
+        </div>
       </header>
 
-      <section id="messages" class="messages" aria-live="polite">
-        <div class="welcome">
-          <h2>كيف أقدر أساعدك اليوم؟</h2>
-          <p>اسأل سؤالًا، ارفع مستندًا وابحث فيه، أو جرّب: «احسب 12 * (3 + 4)».</p>
-          <div class="suggestions">
-            <button data-prompt="اشرح لي فكرة الذكاء الاصطناعي ببساطة">اشرح الذكاء الاصطناعي</button>
-            <button data-prompt="احسب 12 * (3 + 4)">جرّب الحاسبة</button>
-            <button data-prompt="كم الساعة الآن؟">كم الساعة؟</button>
+      <section id="messages" class="messages" aria-live="polite"></section>
+
+      <section class="tools-panel" aria-label="الأدوات">
+        <details>
+          <summary>الأدوات: بحث ويب · صور · كود آمن</summary>
+          <div class="tools-grid">
+            <form id="webForm" class="tool-card">
+              <strong>بحث الويب</strong>
+              <small id="webHint">جارٍ فحص الإعداد...</small>
+              <input id="webQuery" placeholder="ابحث في الويب..." maxlength="500">
+              <button class="secondary" type="submit">بحث</button>
+              <div id="webResults" class="tool-output"></div>
+            </form>
+            <form id="imageForm" class="tool-card">
+              <strong>إنشاء صورة</strong>
+              <small id="imageHint">جارٍ فحص الإعداد...</small>
+              <input id="imagePrompt" placeholder="صف الصورة..." maxlength="2000">
+              <button class="secondary" type="submit">إنشاء</button>
+              <div id="imageResult" class="tool-output"></div>
+            </form>
+            <form id="codeForm" class="tool-card">
+              <strong>كود Python آمن</strong>
+              <small>محاكاة محدودة عبر AST، دون ملفات أو شبكة</small>
+              <textarea id="codeInput" rows="5" dir="ltr">numbers = [3, 1, 4, 1, 5]
+print(sorted(numbers))
+print(sum(numbers))</textarea>
+              <button class="secondary" type="submit">تشغيل آمن</button>
+              <pre id="codeResult" class="tool-output" dir="ltr"></pre>
+            </form>
           </div>
-        </div>
+        </details>
       </section>
 
       <form id="chatForm" class="composer">
-        <textarea id="messageInput" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea>
-        <button class="primary" type="submit">إرسال</button>
+        <div class="composer-main">
+          <textarea id="messageInput" rows="2" placeholder="اكتب رسالتك هنا... Enter للإرسال، Shift+Enter لسطر جديد" required></textarea>
+          <div class="composer-options">
+            <label><input id="useDocuments" type="checkbox" checked> المستندات</label>
+            <label><input id="useWeb" type="checkbox"> بحث الويب</label>
+            <span id="voiceHint"></span>
+          </div>
+        </div>
+        <div class="composer-actions">
+          <button id="voiceButton" class="icon-button" type="button" aria-label="إدخال صوتي">🎙</button>
+          <button id="sendButton" class="primary" type="submit">إرسال</button>
+        </div>
       </form>
       <p id="status" class="status" role="status"></p>
     </main>
   </div>
+
+  <dialog id="authDialog" class="auth-dialog">
+    <form id="authForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <h2 id="authTitle">تسجيل الدخول</h2>
+          <p>حسابك المحلي يعزل محادثاتك ومستنداتك وذاكرتك.</p>
+        </div>
+        <button class="icon-button" value="cancel" formnovalidate aria-label="إغلاق">×</button>
+      </div>
+      <label id="displayNameLabel" class="hidden">الاسم
+        <input id="displayName" autocomplete="name" maxlength="80">
+      </label>
+      <label>البريد الإلكتروني
+        <input id="authEmail" type="email" autocomplete="email" required>
+      </label>
+      <label>كلمة السر
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+      </label>
+      <p id="authError" class="error" role="alert"></p>
+      <button id="authSubmit" class="primary full" type="submit">دخول</button>
+      <button id="authSwitch" class="link-button" type="button">ليس لديك حساب؟ أنشئ حسابًا</button>
+    </form>
+  </dialog>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

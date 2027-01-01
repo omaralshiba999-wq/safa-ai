@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: safa-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SAFA_DB_PATH
+        value: /app/data/safa.db
+      - key: SAFA_COOKIE_SECURE
+        value: "true"
+      # Set provider keys in the Render dashboard, never in this file:
+      # OPENAI_COMPATIBLE_BASE_URL / OPENAI_COMPATIBLE_API_KEY /
+      # OPENAI_COMPATIBLE_MODELS / SAFA_WEB_SEARCH_* / SAFA_IMAGE_*

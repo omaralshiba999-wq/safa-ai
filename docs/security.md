@@ -1,14 +1,47 @@
 # Security notes
 
-Safa AI is an MVP intended for local or trusted-network use.
+Safa AI v2 includes local accounts and per-user isolation, but it is still a
+self-hosted application: the operator is responsible for HTTPS, backups,
+host hardening, and provider choices.
 
-- API keys are read only from environment variables; never commit `.env`.
-- Uploads are limited by size and extension (`.txt`, `.md`, `.markdown`, `.pdf`).
-- Uploaded filenames are reduced to their basename before storage.
-- The calculator parses arithmetic with Python's AST and an operator allow-list; it never uses `eval`.
-- There is no shell, code-execution, or arbitrary URL-fetching tool.
-- Conversations and extracted document text are stored in a local SQLite database.
-- The demo provider makes no external network calls.
-- OpenAI-compatible and Ollama providers send the prompt, recent history, and retrieved excerpts to the configured endpoint. Only configure endpoints you trust.
+## What is implemented
 
-Before exposing Safa AI publicly, add authentication, per-user data isolation, rate limiting, HTTPS, audit logging, and a reviewed data-retention policy.
+- Passwords are hashed with PBKDF2-HMAC-SHA256 (600,000 iterations, random
+  salt). Session tokens are random and stored only as SHA-256 hashes.
+- Session and guest cookies are HttpOnly and SameSite=Lax; set
+  `SAFA_COOKIE_SECURE=true` behind HTTPS.
+- Conversations, documents, and memories are owner-scoped in every query.
+- API keys are read only from environment variables; provider profiles
+  reference keys by env-var name. Never commit `.env` or real keys.
+- Uploads are limited by size and extension; filenames are reduced to their
+  basename. Extracted text and metadata are stored in SQLite; original files
+  are not kept.
+- The calculator and code sandbox interpret a bounded Python subset through
+  an AST allow-list. There is no `eval`, `exec`, import, file, network, or
+  attribute access, and step/loop/output limits apply.
+- OCR runs a local Tesseract binary on the uploaded image in a temp
+  directory; images are not sent to a third party.
+- Basic in-process rate limiting on auth, chat, uploads, and tools, plus
+  security headers (`nosniff`, frame denial, referrer and permissions policy).
+- Demo mode and the static demo make no external network calls with user data.
+  The static demo keeps its document in the visitor's browser localStorage.
+
+## What leaves the server
+
+Only when the operator configures them:
+
+- OpenAI-compatible / Ollama providers receive the prompt, recent history,
+  conversation summary, memory facts, and retrieved excerpts.
+- Web search providers (Brave/Tavily) receive the search query.
+- Image providers receive the image prompt.
+
+Only configure endpoints you trust, and tell your users which ones are active.
+
+## Before a public deployment
+
+- Serve over HTTPS and set `SAFA_COOKIE_SECURE=true`.
+- Put the app behind a reverse proxy with request-size limits and logs.
+- Back up the SQLite volume; free-tier ephemeral disks lose accounts and data.
+- Consider email verification, password reset, CAPTCHA, and audit logging.
+- For multiple instances, move to Postgres and shared rate limiting; the
+  built-in limiter and SQLite are single-instance designs.

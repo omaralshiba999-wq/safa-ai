@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "safa-ai"
-version = "0.1.0"
-description = "Arabic-first AI assistant platform with local memory and document search"
+version = "2.0.0"
+description = "Arabic-first AI assistant workspace with accounts, memory, documents, streaming, and pluggable providers"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

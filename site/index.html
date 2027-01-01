@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Safa AI — نسخة تجريبية عامة لمساعد عربي ذكي">
+<title>Safa AI — نسخة تجريبية</title>
+<style>
+:root{color-scheme:light;--bg:#f5f1e8;--panel:#fffdf8;--ink:#1d2521;--muted:#68736d;--line:#e1dacb;--accent:#0f766e;--soft:#e3f2ee}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101613;--panel:#17201c;--ink:#edf4f0;--muted:#a7b5ad;--line:#2c3a34;--accent:#2dd4bf;--soft:#173b35}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(circle at top left,color-mix(in srgb,var(--accent) 16%,transparent),transparent 34rem),var(--bg);color:var(--ink)}
+.wrap{width:min(920px,calc(100% - 28px));margin:0 auto;padding:28px 0 44px}
+header{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),#134e4a);color:#fff;font-size:32px;font-weight:800}
+h1{margin:0;font-size:30px}.muted{color:var(--muted);line-height:1.8}
+button,input,textarea{font:inherit}button{cursor:pointer;border-radius:13px;padding:11px 16px}
+.primary{border:0;background:var(--accent);color:#fff;font-weight:750}.secondary{border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.card{margin-top:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.07)}
+.badge{display:inline-block;background:var(--soft);color:var(--accent);border-radius:999px;padding:5px 11px;font-weight:750}
+#messages{display:grid;gap:12px;min-height:260px;margin:18px 0}
+.msg{max-width:84%;padding:14px 17px;border-radius:19px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{justify-self:start;background:var(--accent);color:#fff}.assistant{justify-self:end;background:var(--panel);border:1px solid var(--line)}
+form{display:flex;gap:10px}textarea{flex:1;resize:vertical;min-height:58px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);padding:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.feature{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}
+.feature strong{display:block;margin-bottom:6px}.feature span{color:var(--muted);line-height:1.7}
+a{color:var(--accent);font-weight:700}.upload{display:block;margin-top:14px;border:1.5px dashed var(--accent);border-radius:15px;padding:14px;text-align:center;cursor:pointer;font-weight:700}
+.upload input{display:none}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.msg{max-width:95%}form{flex-direction:column}}
+</style>
+<script>try{const t=localStorage.getItem('safa-demo-theme');if(t)document.documentElement.dataset.theme=t}catch(_){}</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">ص</div><div><h1>Safa AI</h1><div class="muted">مساعد عربي أولًا · نسخة تجريبية عامة</div></div></div>
+    <button class="secondary" id="theme" type="button">◐ الوضع</button>
+  </header>
+
+  <section class="card">
+    <span class="badge">Demo يعمل في متصفحك</span>
+    <h2>جرّب الفكرة الآن</h2>
+    <p class="muted">
+      هذه نسخة واجهة تجريبية ثابتة: المحادثة والبحث في ملف نصي يعملان محليًا في متصفحك،
+      ولا تُرسل بياناتك إلى خادم. النسخة الكاملة بحسابات وذاكرة ومستندات ونماذج حقيقية
+      موجودة في المستودع وتعمل عبر Docker أو أي خادم Python.
+    </p>
+    <div id="messages" aria-live="polite"></div>
+    <form id="chat">
+      <textarea id="input" placeholder="اسأل، أو جرّب: احسب 12 * (3 + 4)" required></textarea>
+      <button class="primary" type="submit">إرسال</button>
+    </form>
+    <label class="upload">ارفع ملف TXT أو Markdown للبحث المحلي
+      <input id="file" type="file" accept=".txt,.md,.markdown">
+    </label>
+    <p class="muted" id="status"></p>
+  </section>
+
+  <section class="grid">
+    <div class="feature"><strong>حسابات وذاكرة</strong><span>في النسخة الكاملة: تسجيل دخول، عزل بيانات، وحقائق شخصية محلية.</span></div>
+    <div class="feature"><strong>مستندات ومصادر</strong><span>PDF وDOCX وXLSX وCSV وصور، مع بحث وتلخيص ومقارنة واستشهادات.</span></div>
+    <div class="feature"><strong>نماذج متعددة</strong><span>Demo دون مفتاح، أو OpenAI-compatible، أو Ollama محلي، مع بث مباشر.</span></div>
+  </section>
+
+  <p class="muted">
+    الكود الكامل والتوثيق:
+    <a href="https://github.com/omaralshiba999-wq/safa-ai">github.com/omaralshiba999-wq/safa-ai</a>
+  </p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let docText=localStorage.getItem('safa-demo-doc')||'';
+let docName=localStorage.getItem('safa-demo-doc-name')||'';
+function add(role,text){
+  const el=document.createElement('div');el.className='msg '+role;el.textContent=text;
+  $('messages').appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});
+  return el;
+}
+function reply(message){
+  const calc=message.match(/(?:احسب|calculate|calc)\s*[:：]?\s*([0-9\s\.\+\-\*/%\(\)]+)/i);
+  if(calc){
+    const expr=calc[1].trim();
+    if(!/^[0-9\s\.\+\-\*/%\(\)]+$/.test(expr))return 'صيغة حساب غير آمنة.';
+    try{return `نتيجة الحساب: ${expr} = ${Function('"use strict";return ('+expr+')')()}`}
+    catch(_){return 'تعذّر حساب هذا التعبير.'}
+  }
+  if(docText){
+    const terms=message.toLowerCase().split(/\s+/).filter(w=>w.length>2);
+    const chunks=docText.split(/\n\s*\n/).filter(Boolean);
+    const scored=chunks.map(chunk=>[terms.filter(t=>chunk.toLowerCase().includes(t)).length,chunk])
+      .filter(([score])=>score>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
+    if(scored.length)return `من «${docName}»:\n\n`+scored.map(([,chunk],i)=>`${i+1}. ${chunk.slice(0,420)}`).join('\n\n');
+  }
+  if(/ذكاء اصطناعي/.test(message))return 'الذكاء الاصطناعي أنظمة تتعلم الأنماط من البيانات لفهم اللغة والبحث والتلخيص والمساعدة في القرار. هذه إجابة Demo ثابتة، والنسخة الكاملة تدعم ربط نماذج حقيقية.';
+  if(/مرحبا|أهلا|اهلا|سلام/.test(message))return 'أهلًا بك في Safa AI. جرّب الحاسبة، أو ارفع ملفًا نصيًا واسأل عنه.';
+  return 'أنا نسخة Demo تعمل في متصفحك فقط، لذلك قدرتي محدودة. جرّب «احسب 12 * (3 + 4)» أو ارفع ملفًا نصيًا واسأل عنه. النسخة الكاملة في GitHub تدعم حسابات وذاكرة ومستندات ونماذج حقيقية.';
+}
+$('chat').addEventListener('submit',event=>{
+  event.preventDefault();
+  const message=$('input').value.trim();if(!message)return;
+  $('input').value='';add('user',message);
+  const bubble=add('assistant','');
+  const answer=reply(message);let i=0;
+  const timer=setInterval(()=>{bubble.textContent=answer.slice(0,++i*4);if(i*4>=answer.length)clearInterval(timer)},18);
+});
+$('file').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  docText=await file.text();docName=file.name;
+  localStorage.setItem('safa-demo-doc',docText);
+  localStorage.setItem('safa-demo-doc-name',docName);
+  $('status').textContent=`تم تحميل «${docName}» محليًا. اسأل عنه الآن.`;
+});
+$('theme').onclick=()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;localStorage.setItem('safa-demo-theme',next);
+};
+add('assistant','أهلًا بك في Safa AI. هذه نسخة تجريبية عامة تعمل في متصفحك. اسألني أو ارفع ملفًا نصيًا للبحث فيه.');
+if(docName)$('status').textContent=`الملف المحلي المحفوظ: ${docName}`;
+</script>
+</body>
+</html>

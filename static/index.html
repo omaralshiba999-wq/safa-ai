@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safa AI — مساعد عربي ذكي</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">ص</div>
+        <div>
+          <h1>Safa AI</h1>
+          <p>مساعد عربي أولًا</p>
+        </div>
+      </div>
+
+      <button id="newChat" class="primary">+ محادثة جديدة</button>
+
+      <h2>المحادثات</h2>
+      <nav id="conversationList" class="list" aria-label="المحادثات"></nav>
+
+      <h2>المستندات</h2>
+      <label class="upload">
+        رفع TXT / Markdown / PDF
+        <input id="fileInput" type="file" accept=".txt,.md,.markdown,.pdf">
+      </label>
+      <div id="documentList" class="list"></div>
+      <p class="hint">تُحفظ المحادثات والمستندات محليًا في SQLite.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <strong>صفا AI</strong>
+          <span>محادثة، مستندات، ومصادر واضحة</span>
+        </div>
+        <label class="provider">
+          المزود
+          <select id="providerSelect"></select>
+        </label>
+      </header>
+
+      <section id="messages" class="messages" aria-live="polite">
+        <div class="welcome">
+          <h2>كيف أقدر أساعدك اليوم؟</h2>
+          <p>اسأل سؤالًا، ارفع مستندًا وابحث فيه، أو جرّب: «احسب 12 * (3 + 4)».</p>
+          <div class="suggestions">
+            <button data-prompt="اشرح لي فكرة الذكاء الاصطناعي ببساطة">اشرح الذكاء الاصطناعي</button>
+            <button data-prompt="احسب 12 * (3 + 4)">جرّب الحاسبة</button>
+            <button data-prompt="كم الساعة الآن؟">كم الساعة؟</button>
+          </div>
+        </div>
+      </section>
+
+      <form id="chatForm" class="composer">
+        <textarea id="messageInput" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea>
+        <button class="primary" type="submit">إرسال</button>
+      </form>
+      <p id="status" class="status" role="status"></p>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
